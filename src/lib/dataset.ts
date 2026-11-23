@@ -235,6 +235,32 @@ FROM _events e ORDER BY e.event_ts, e.event_id`);
   return out;
 }
 
+
+/**
+ * Snowflake VARIANT and FLATTEN syntax, rewritten into the form the practice engine runs:
+ * colon paths (payload:operator.shift), ::NUMBER / ::FLOAT casts, and
+ * LATERAL FLATTEN(input => x) f. Quoted text is left alone.
+ */
+function snowflakeVariant(sql: string): string {
+  const held: string[] = [];
+  let t = sql.replace(/'(?:[^']|'')*'|"(?:[^"]|"")*"/g, (m) => `\u0000${held.push(m) - 1}\u0000`);
+  // payload:a.b  ->  payload.a.b   (a single colon between a name and a key; :: is a cast)
+  t = t.replace(/(?<=[\w\]]):(?=[A-Za-z_])/g, '.');
+  // casts
+  t = t.replace(/::\s*NUMBER\s*\(\s*(\d+)\s*(?:,\s*(\d+)\s*)?\)/gi, (_m, p: string, sc?: string) => `::DECIMAL(${p},${sc ?? '0'})`);
+  t = t.replace(/::\s*(?:NUMBER|NUMERIC|INT|INTEGER)\b(?!\s*\()/gi, '::DECIMAL(38,0)');
+  t = t.replace(/::\s*FLOAT\b/gi, '::DOUBLE');
+  // , LATERAL FLATTEN(input => x [, opt => v]) f   |   CROSS JOIN LATERAL FLATTEN(...)   |   , TABLE(FLATTEN(...)) f
+  const arg = '(?:input\\s*=>\\s*)?([^(),]+(?:\\([^()]*\\))?[^(),]*)(?:\\s*,\\s*\\w+\\s*=>\\s*[\\w.]+)*';
+  const alias = '(?:\\s+(?:AS\\s+)?([A-Za-z_]\\w*))?';
+  const rebuild = (lead: string, x: string, a?: string) => `${lead}UNNEST(${x.trim()}) AS ${a && !/^(where|group|order|limit|qualify|having|join|cross|inner|left|on)$/i.test(a) ? a : 'f'}(value)${a && /^(where|group|order|limit|qualify|having|join|cross|inner|left|on)$/i.test(a) ? ' ' + a : ''}`;
+  t = t.replace(new RegExp(`(,|\\bCROSS\\s+JOIN\\s+)\\s*LATERAL\\s+FLATTEN\\s*\\(\\s*${arg}\\s*\\)${alias}`, 'gi'),
+    (_m, lead: string, x: string, a?: string) => rebuild(/^,/.test(lead) ? ', ' : 'CROSS JOIN ', x, a));
+  t = t.replace(new RegExp(`(,|\\bCROSS\\s+JOIN\\s+)\\s*TABLE\\s*\\(\\s*FLATTEN\\s*\\(\\s*${arg}\\s*\\)\\s*\\)${alias}`, 'gi'),
+    (_m, lead: string, x: string, a?: string) => rebuild(/^,/.test(lead) ? ', ' : 'CROSS JOIN ', x, a));
+  return t.replace(/\u0000(\d+)\u0000/g, (_m, k: string) => held[Number(k)]);
+}
+
 export type Prepared = { ok: true; sql: string } | { ok: false; error: string };
 
 /**
@@ -290,6 +316,7 @@ export function prepareSql(input: string): Prepared {
     /\b(datediff|dateadd|date_trunc|datetrunc|date_part|datepart)\s*\(\s*(year|quarter|month|week|day|hour|minute|second)s?\s*,/gi,
     (_m, fn: string, part: string) => `${fn}('${part.toLowerCase()}',`,
   );
+  sql = snowflakeVariant(sql);
   return { ok: true, sql };
 }
 

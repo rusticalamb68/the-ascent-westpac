@@ -58,8 +58,8 @@ export default function Page() {
                 <tr><td><code>QUALIFY</code>, <code>GROUP BY ALL</code>, <code>ILIKE</code>, <code>::type</code></td><td>Work the same</td></tr>
                 <tr><td><code>IFF</code>, <code>NVL</code>, <code>NVL2</code>, <code>ZEROIFNULL</code>, <code>DIV0</code></td><td>Work the same</td></tr>
                 <tr><td><code>DATEDIFF(day, a, b)</code>, <code>DATEADD(day, n, d)</code>, <code>DATE_TRUNC(month, d)</code></td><td>Work the same, quoted or unquoted</td></tr>
-                <tr><td><code>payload:operator.shift::string</code></td><td><code>payload.operator.shift</code></td></tr>
-                <tr><td><code>LATERAL FLATTEN(input =&gt; payload:sensors)</code></td><td><code>UNNEST(payload.sensors)</code></td></tr>
+                <tr><td>VARIANT paths: <code>payload:operator.shift::STRING</code></td><td>Work the same</td></tr>
+                <tr><td><code>LATERAL FLATTEN(input =&gt; e.payload:sensors) f</code>, then <code>f.value:id</code></td><td>Work the same</td></tr>
                 <tr><td><code>TO_CHAR(d, &apos;YYYY-MM&apos;)</code></td><td><code>strftime(d, &apos;%Y-%m&apos;)</code></td></tr>
                 <tr><td><code>CURRENT_DATE</code></td><td>Not available. The dataset is fixed to the 2026 season, 13 June to 27 September.</td></tr>
               </tbody>

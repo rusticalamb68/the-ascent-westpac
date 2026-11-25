@@ -225,6 +225,7 @@ FROM _events e ORDER BY e.event_ts, e.event_id`);
     'CREATE MACRO nvl2(a, b, c) AS CASE WHEN a IS NOT NULL THEN b ELSE c END',
     'CREATE MACRO zeroifnull(a) AS coalesce(a, 0)',
     'CREATE MACRO div0(a, b) AS CASE WHEN b = 0 THEN 0 ELSE a / b END',
+    'CREATE MACRO div0null(a, b) AS CASE WHEN b IS NULL OR b = 0 THEN 0 ELSE a / b END',
     'CREATE MACRO to_varchar(a) AS CAST(a AS VARCHAR)',
     'CREATE MACRO to_date(a) AS CAST(a AS DATE)',
     `CREATE MACRO dateadd(part, n, d) AS d + CASE lower(part)

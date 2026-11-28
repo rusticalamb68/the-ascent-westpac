@@ -55,6 +55,19 @@ export function Workbench({ challengeId, campId, starter, solved, stormEndsMs, s
     return () => clearInterval(t);
   }, [stormEndsMs, solved, award]);
 
+  const [clip, setClip] = useState('');
+  async function copyText(text: string, ok: string) {
+    try { await navigator.clipboard.writeText(text); setClip(ok); } catch { setClip('Your browser blocked copying. Select the text and press Ctrl+C instead.'); }
+    window.setTimeout(() => setClip(''), 4000);
+  }
+  const copyQuery = () => copyText(sqlText, 'Query copied.');
+  async function pasteQuery() {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (!text.trim()) { setClip('The clipboard is empty.'); } else { change(text); setClip('Pasted. Your earlier query was replaced.'); }
+    } catch { setClip('Your browser blocked clipboard access. Click in the editor and press Ctrl+V instead.'); }
+    window.setTimeout(() => setClip(''), 4000);
+  }
   const change = useCallback((v: string) => {
     setSqlText(v);
     try { window.localStorage.setItem(draftKey, v); } catch { /* ignore */ }
@@ -150,6 +163,8 @@ export function Workbench({ challengeId, campId, starter, solved, stormEndsMs, s
       <div className="toolbar">
         <button className="btn quiet" onClick={run} disabled={!!busy || engine !== 'ready'}>{busy === 'run' ? 'Running…' : 'Run query'}</button>
         {!done && <button className="btn gold" onClick={submit} disabled={!!busy || engine !== 'ready'}>{busy === 'submit' ? 'Checking…' : 'Submit answer'}</button>}
+        <button className="btn quiet" onClick={copyQuery} title="Copy the query to your clipboard">Copy query</button>
+        <button className="btn quiet" onClick={pasteQuery} title="Replace the query with what is on your clipboard">Paste over query</button>
         <span className="kbd">Ctrl</span><span className="kbd">Enter</span><span className="small muted">runs</span>
         <span className="status" aria-live="polite">
           {engine === 'loading' && 'Loading the SQL engine and dataset (about 8 MB, first visit only)…'}
@@ -165,6 +180,7 @@ export function Workbench({ challengeId, campId, starter, solved, stormEndsMs, s
             : ' You can see the worked answer whenever you are ready.'}
         </p>
       )}
+      {clip && <p className="small muted" role="status">{clip}</p>}
       {verdict && <div className={`note ${verdict.ok ? 'ok' : 'bad'}`} role="alert">{verdict.text}</div>}
       {!done && tries >= revealAfter && (
         <div className="note gold">
@@ -200,7 +216,8 @@ export function Workbench({ challengeId, campId, starter, solved, stormEndsMs, s
           </div>
           <p className="result-meta">
             {result.rows.length.toLocaleString('en-NZ')} row{result.rows.length === 1 ? '' : 's'} in {result.ms} ms
-            {result.rows.length > SHOW ? `. Showing the first ${SHOW}.` : '.'}
+            {result.rows.length > SHOW ? `. Showing the first ${SHOW}.` : '.'}{' '}
+            <button className="btn quiet small" onClick={() => copyText([result.columns, ...result.rows].map((r) => r.map((c) => c ?? '').join('\t')).join('\n'), 'Results copied. Paste them into Excel or a message.')}>Copy results</button>
           </p>
         </>
       )}

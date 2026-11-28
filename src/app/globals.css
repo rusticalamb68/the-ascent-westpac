@@ -291,3 +291,5 @@ details.schema > summary { font-weight: 750; cursor: pointer; }
 .worked h2 { font-size: 1.15rem; margin-bottom: 6px; }
 .worked pre { background: var(--navy-950); color: var(--snow); border-radius: var(--r); padding: 12px 14px; overflow-x: auto; font-size: 0.875rem; line-height: 1.55; margin: 12px 0 14px; white-space: pre; }
 .mark.shown { color: var(--gold-700, #8a6a12); }
+.focus { margin: 10px 0 0 1.2em; padding: 0; } .focus li { margin-bottom: 14px; }
+.stats input[type='date'], form input[type='date'] { font: inherit; padding: 8px 10px; border: 1px solid var(--slate-200); border-radius: var(--r); margin-top: 6px; display: block; }

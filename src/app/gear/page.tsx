@@ -104,6 +104,8 @@ async function Gear() {
             <p className="small muted">
               Rest days: {player.rest_days}. A rest day covers one missed day so your streak survives. You earn it back with each full week.
             </p>
+            <h2 style={{ margin: '24px 0 10px' }}>Speed to competence</h2>
+            <p className="small"><Link href="/progress">See my progress</Link>, with scores by challenge and your top 3 focus areas.</p>
             <h2 style={{ margin: '24px 0 10px' }}>Climber key</h2>
             <KeyPanel />
           </section>

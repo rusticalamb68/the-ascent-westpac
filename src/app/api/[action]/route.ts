@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { getPlayer, playerFromKey, setSessionCookie, clearSessionCookie, type Player } from '@/server/session';
 import { GameError, join, startChallenge, buyHint, submitSql, submitChoice, answerDaily, claimCache, suggest, newKey, revealAnswer } from '@/server/game';
 import { NoDatabaseError } from '@/server/db';
+import { cookies } from 'next/headers';
+import { keyMatches, orgToken, ORG_COOKIE } from '@/server/organiser';
 
 type Body = Record<string, unknown>;
 
@@ -17,6 +19,11 @@ const open: Record<string, (b: Body) => Promise<unknown>> = {
     if (!player) throw new GameError('That climber key does not match anyone. Check you pasted all of it.');
     await setSessionCookie(key);
     return { name: player.name };
+  },
+  async organiser(b) {
+    if (!keyMatches(String(b.key ?? '').trim())) throw new GameError('That organiser key is not right.');
+    (await cookies()).set(ORG_COOKIE, orgToken() as string, { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/', maxAge: 60 * 60 * 12 });
+    return {};
   },
   async leave() {
     await clearSessionCookie();

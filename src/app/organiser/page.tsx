@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Shell, withDb } from '@/components/Shell';
 import { OrganiserLogin } from '@/components/OrganiserLogin';
 import { isOrganiser } from '@/server/organiser';
-import { allProgress, parseCut, split, mean, playedDay } from '@/server/progress';
+import { cohortSummary, allProgress, parseCut, split, mean, playedDay } from '@/server/progress';
 
 export const metadata: Metadata = { title: 'Organiser view', robots: { index: false, follow: false } };
 
@@ -51,6 +51,10 @@ async function Organiser({ searchParams }: { searchParams: Promise<{ cut?: strin
           {cut && <div><b className="num">{f(avg(calc.map((c) => c.mb)))}</b><span>average before {cut.day}</span></div>}
           <div><b className="num">{f(avg(calc.map((c) => c.ma)))}</b><span>{cut ? `average from ${cut.day}` : 'average overall'}</span></div>
         </div>
+        <section className="summary">
+          <h2 style={{ margin: '22px 0 8px' }}>Cohort speed to competence summary</h2>
+          {cohortSummary(people, cut).map((t, i) => <p key={i}>{t}</p>)}
+        </section>
         <table className="board">
           <thead><tr><th>Participant</th><th>Group</th><th>League</th>{cut && <th className="r">Before</th>}<th className="r">{cut ? 'After' : 'Score'}</th><th className="r">Played</th><th>Last played</th></tr></thead>
           <tbody>

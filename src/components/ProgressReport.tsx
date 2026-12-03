@@ -1,5 +1,5 @@
 import { PrintButton } from './PrintButton';
-import { mean, split, focusAreas, reason, playedDay, type ProgressRow } from '@/server/progress';
+import { mean, split, focusAreas, reason, playedDay, summaryParagraphs, type ProgressRow } from '@/server/progress';
 
 function band(x: number | null): string {
   if (x === null) return '';
@@ -58,6 +58,10 @@ export function ProgressReport({ rows, cut, action, who, csvHref }: { rows: Prog
             <div><b className="num">{ma === null ? 'none' : ma.toFixed(0)}</b><span>{cut ? `on or after ${cut.day}` : 'average so far'}{ma !== null ? `, ${band(ma).toLowerCase()}` : ''} ({after.length} played)</span></div>
             {cut && mb !== null && ma !== null && <div><b className="num">{ma - mb >= 0 ? '+' : ''}{(ma - mb).toFixed(0)}</b><span>points change</span></div>}
           </div>
+          <section className="summary">
+            <h2 style={{ margin: '22px 0 8px' }}>Speed to competence summary</h2>
+            {summaryParagraphs(rows, cut).map((t, i) => <p key={i}>{t}</p>)}
+          </section>
           <p className="small muted">Each challenge scores out of 100. Full marks means a first-try solve with no hints in the expected time or faster. Extra tries, hints and extra time reduce it, and viewing the answer scores 0. 75 and over is competent, 50 to 74 developing, under 50 needs focus. Before and after are different challenges, and later ones are harder, so the score is measured against each challenge&apos;s expected time.</p>
           {cut && before.length > 0 && (<><h2 style={{ margin: '22px 0 4px' }}>Played before {cut.day}</h2><Table rows={before} /></>)}
           <h2 style={{ margin: '22px 0 4px' }}>{cut ? `Played on or after ${cut.day}` : 'Everything played'}</h2>

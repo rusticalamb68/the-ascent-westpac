@@ -9,38 +9,8 @@ import { GearIcon } from './GearIcon';
 
 type League = { id: string; name: string; blurb: string };
 
-const NEW_KEY = 'ascent-new-key';
-
-function KeyScreen({ keyText }: { keyText: string }) {
-  const [copied, setCopied] = useState(false);
-  return (
-    <div>
-      <h1>You are on the mountain</h1>
-      <p style={{ marginTop: 16 }}>
-        This is your climber key. There is no password and no email, so this key is the only way to pick up your climb on another device or after clearing your browser. Save it somewhere safe.
-      </p>
-      <div className="note gold"><code style={{ wordBreak: 'break-all' }}>{keyText}</code></div>
-      <div className="row">
-        <button className="btn quiet" onClick={async () => { try { await navigator.clipboard.writeText(keyText); setCopied(true); } catch { setCopied(false); } }}>
-          {copied ? 'Copied' : 'Copy key'}
-        </button>
-        <Link className="btn gold" href="/briefing" onClick={() => { try { window.sessionStorage.removeItem(NEW_KEY); } catch { /* ignore */ } }}>Read the briefing</Link>
-        <Link className="btn quiet" href="/camp/base" onClick={() => { try { window.sessionStorage.removeItem(NEW_KEY); } catch { /* ignore */ } }}>Skip to Base Camp</Link>
-      </div>
-    </div>
-  );
-}
-
-/** Shown on the join page to a signed-in climber: their new key straight after joining, otherwise a way back. */
+/** Shown on the join page to a signed-in climber. */
 export function JoinedPanel({ name }: { name: string }) {
-  const [key, setKey] = useState<string | null>(null);
-  const [checked, setChecked] = useState(false);
-  useEffect(() => {
-    try { setKey(window.sessionStorage.getItem(NEW_KEY)); } catch { /* ignore */ }
-    setChecked(true);
-  }, []);
-  if (!checked) return <div className="wait" aria-busy="true">Loading the mountain…</div>;
-  if (key) return <KeyScreen keyText={key} />;
   return (
     <div>
       <h1>You are already climbing, {name}</h1>
@@ -57,22 +27,19 @@ export function JoinForm({ leagues, companies, needsCode }: { leagues: League[];
   const [league, setLeague] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [key, setKey] = useState('');
+  const [password, setPassword] = useState('');
+  const [show, setShow] = useState(false);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError('');
-    const r = await post<{ key: string }>('join', { name, company, league, code });
+    const r = await post('join', { name, company, league, code, password });
     setBusy(false);
     if (!r.ok) { setError(r.error); return; }
-    // The page re-renders for a signed-in climber after this, so keep the key where the next screen can show it.
-    try { window.sessionStorage.setItem(NEW_KEY, r.key); } catch { /* ignore */ }
-    setKey(r.key);
+    router.push('/briefing');
     router.refresh();
   }
-
-  if (key) return <KeyScreen keyText={key} />;
 
   return (
     <form onSubmit={submit}>
@@ -95,6 +62,12 @@ export function JoinForm({ leagues, companies, needsCode }: { leagues: League[];
         <input type="text" value={company} onChange={(e) => setCompany(e.target.value)} maxLength={40} list="companies" autoComplete="off" />
         <datalist id="companies">{companies.map((c) => <option key={c} value={c} />)}</datalist>
       </label>
+      <label className="field">
+        Password
+        <small>At least 8 characters. A short phrase of a few words works well. Please do not reuse a password from work or banking. You will use it with your climber name to get back in on another device.</small>
+        <input type={show ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} maxLength={100} required minLength={8} autoComplete="new-password" />
+        <span className="small"><label><input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} /> Show password</label></span>
+      </label>
       <fieldset>
         <legend>Your league</legend>
         {leagues.map((l) => (
@@ -112,14 +85,18 @@ export function JoinForm({ leagues, companies, needsCode }: { leagues: League[];
 
 export function ResumeForm() {
   const router = useRouter();
+  const [useKey, setUseKey] = useState(false);
+  const [name, setName] = useState('');
+  const [password, setPassword] = useState('');
   const [key, setKey] = useState('');
+  const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError('');
-    const r = await post('resume', { key });
+    const r = await post('resume', useKey ? { key } : { name, password });
     setBusy(false);
     if (!r.ok) { setError(r.error); return; }
     router.push('/');
@@ -128,11 +105,29 @@ export function ResumeForm() {
   return (
     <form onSubmit={submit}>
       {error && <div className="note bad" role="alert">{error}</div>}
-      <label className="field">
-        Climber key
-        <input type="text" value={key} onChange={(e) => setKey(e.target.value)} required autoComplete="off" spellCheck={false} />
-      </label>
-      <button className="btn quiet" disabled={busy}>{busy ? 'Checking…' : 'Resume my climb'}</button>
+      {useKey ? (
+        <label className="field">
+          Climber key
+          <small>For climbers who joined before passwords were added. Once you set a password, the key stops working.</small>
+          <input type="text" value={key} onChange={(e) => setKey(e.target.value)} required autoComplete="off" spellCheck={false} />
+        </label>
+      ) : (
+        <>
+          <label className="field">
+            Climber name
+            <input type="text" value={name} onChange={(e) => setName(e.target.value)} maxLength={24} required autoComplete="username" />
+          </label>
+          <label className="field">
+            Password
+            <input type={show ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} maxLength={100} required autoComplete="current-password" />
+            <span className="small"><label><input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} /> Show password</label></span>
+          </label>
+        </>
+      )}
+      <div className="row">
+        <button className="btn quiet" disabled={busy}>{busy ? 'Checking…' : 'Resume my climb'}</button>
+        <button type="button" className="btn quiet small" onClick={() => { setUseKey(!useKey); setError(''); }}>{useKey ? 'Use my name and password' : 'I have a climber key from before'}</button>
+      </div>
     </form>
   );
 }
@@ -143,7 +138,7 @@ export function LeaveButton() {
   if (!sure) return <button className="btn quiet small" onClick={() => setSure(true)}>Sign out on this device</button>;
   return (
     <div className="note bad">
-      <p>You will need your climber key to get back in. If you have not saved it, use Get my climber key on this page first. Sign out?</p>
+      <p>You will need your climber name and password to get back in. If you have not set a password yet, you will need your climber key, so set a password first. Sign out?</p>
       <div className="row">
         <button className="btn small" onClick={async () => { await post('leave'); router.push('/'); router.refresh(); }}>Sign out</button>
         <button className="btn quiet small" onClick={() => setSure(false)}>Stay</button>
@@ -152,47 +147,50 @@ export function LeaveButton() {
   );
 }
 
-export function KeyPanel() {
-  const [step, setStep] = useState<'idle' | 'confirm' | 'shown'>('idle');
-  const [key, setKey] = useState('');
+export function PasswordPanel({ hasPassword }: { hasPassword: boolean }) {
+  const [current, setCurrent] = useState('');
+  const [password, setPassword] = useState('');
+  const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [copied, setCopied] = useState(false);
+  const [done, setDone] = useState(false);
 
-  async function issue() {
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
     setBusy(true);
     setError('');
-    const r = await post<{ key: string }>('rekey');
+    const r = await post('setpassword', { current, password });
     setBusy(false);
     if (!r.ok) { setError(r.error); return; }
-    setKey(r.key);
-    setStep('shown');
-  }
-
-  if (step === 'shown') {
-    return (
-      <div>
-        <p className="small">This is your new climber key. Your old key no longer works. Save this one somewhere safe.</p>
-        <div className="note gold"><code style={{ wordBreak: 'break-all' }}>{key}</code></div>
-        <button className="btn quiet small" onClick={async () => { try { await navigator.clipboard.writeText(key); setCopied(true); } catch { setCopied(false); } }}>
-          {copied ? 'Copied' : 'Copy key'}
-        </button>
-      </div>
-    );
+    setDone(true);
+    setCurrent('');
+    setPassword('');
   }
 
   return (
     <div>
-      <p className="small muted">Your key lets you pick up your climb on another device or after clearing your browser. Keys are never stored in readable form, so getting your key issues a new one and the old one stops working.</p>
+      <p className="small muted">
+        {hasPassword
+          ? 'You sign in with your climber name and password. Changing it signs you out on your other devices.'
+          : 'You are still using a climber key. Set a password to replace it. Once it is set, the key stops working and you sign in with your climber name and password instead.'}
+      </p>
+      {done && <div className="note gold" role="status">{hasPassword ? 'Password changed.' : 'Password set. From now on, sign in with your climber name and password.'}</div>}
       {error && <div className="note bad" role="alert">{error}</div>}
-      {step === 'idle' ? (
-        <button className="btn quiet small" onClick={() => setStep('confirm')}>Get my climber key</button>
-      ) : (
-        <div className="row">
-          <button className="btn small" disabled={busy} onClick={issue}>{busy ? 'Issuing…' : 'Issue a new key'}</button>
-          <button className="btn quiet small" onClick={() => setStep('idle')}>Cancel</button>
-        </div>
-      )}
+      <form onSubmit={submit}>
+        {hasPassword && (
+          <label className="field">
+            Current password
+            <input type={show ? 'text' : 'password'} value={current} onChange={(e) => setCurrent(e.target.value)} maxLength={100} required autoComplete="current-password" />
+          </label>
+        )}
+        <label className="field">
+          {hasPassword ? 'New password' : 'Password'}
+          <small>At least 8 characters. A short phrase of a few words works well. Please do not reuse a password from work or banking.</small>
+          <input type={show ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} maxLength={100} required minLength={8} autoComplete="new-password" />
+          <span className="small"><label><input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} /> Show password</label></span>
+        </label>
+        <button className="btn quiet small" disabled={busy}>{busy ? 'Saving…' : hasPassword ? 'Change password' : 'Set password'}</button>
+      </form>
     </div>
   );
 }

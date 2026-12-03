@@ -43,7 +43,7 @@ export default function Page() {
 
           <section className="section">
             <h2 style={{ marginBottom: 12 }}>Privacy</h2>
-            <p>There is no email and no password. The site stores your climber name, league, optional team name, your progress and scores, and the SQL you submit as answers. It sets one cookie, which keeps you signed in on this device. Your queries run inside your own browser against a made-up ski-resort dataset. No real bank or customer data is involved at any point. The full privacy statement, including who can see your reports, is on the <Link href="/briefing#privacy">briefing page</Link>.</p>
+            <p>There is no email address. You choose a password, which is kept only as a salted hash that nobody can read back. The site stores your climber name, league, optional team name, your progress and scores, and the SQL you submit as answers. It sets one cookie, which keeps you signed in on this device. Your queries run inside your own browser against a made-up ski-resort dataset. No real bank or customer data is involved at any point. The full privacy statement, including who can see your reports, is on the <Link href="/briefing#privacy">briefing page</Link>.</p>
             <p>Your climber name and team name are shown on the leaderboard, but only to people who have joined with the access code. The site is not listed in search engines. To have your climber removed, contact the programme team or SnowCap APAC.</p>
           </section>
         </div>

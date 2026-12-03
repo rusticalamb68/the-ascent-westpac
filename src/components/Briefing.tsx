@@ -34,13 +34,14 @@ function Privacy({ org }: { org?: string }) {
       <ul>
         <li>Your climber name, league and team or company name. Your climber name does not have to be your real name.</li>
         <li>Your progress: each challenge you attempt, when you started it, how long it took, how many tries and hints you used, whether you viewed the answer, and the SQL for each challenge you solve.</li>
+        <li>A password you choose, kept only as a salted hash. Nobody, including SnowCap APAC, can read it back. Please do not reuse a password from work or banking.</li>
         <li>Your points, streaks, badges and daily question answers, and any suggestion you send through the game.</li>
       </ul>
-      <p>The game does not ask for or store your email address, a password, your phone number or your location. It has no advertising and no analytics tracking. Please do not type real customer or personal information into your queries or suggestions.</p>
+      <p>The game does not ask for your email address, phone number or location. It has no advertising and no analytics tracking. Please do not type real customer or personal information into your queries or suggestions.</p>
 
       <h3>Cookies and browser storage</h3>
       <ul>
-        <li>One sign-in cookie keeps you signed in on this device. It lasts 12 months or until you clear it. Your climber key is stored only as a hash.</li>
+        <li>One sign-in cookie keeps you signed in on this device. It lasts 12 months or until you clear it. Your password is stored only as a salted hash, and the cookie holds a token, not your password.</li>
         <li>Your language choice is kept in your browser so the page opens the way you left it.</li>
         <li>Programme leads get a separate sign-in cookie that lasts 12 hours.</li>
       </ul>
@@ -61,7 +62,7 @@ function Privacy({ org }: { org?: string }) {
       <p>The game is hosted on Vercel and its data is held in a Neon database. Both accounts belong to SnowCap APAC. The data is not held in {org ? `${org}'s` : 'your organisation’s'} own systems. These providers may keep data in data centres outside New Zealand.</p>
 
       <h3>How long it is kept, and your choices</h3>
-      <p>Data is kept for the length of the programme. The game does not delete data automatically. You can ask the programme team or SnowCap APAC to remove your climber and its results, to show you what is held about you, or to correct your climber name.</p>
+      <p>Data is kept for the length of the programme. The game does not delete data automatically. You can change your password yourself under Gear. If you forget it, the programme team can give you a temporary one. You can also ask them or SnowCap APAC to remove your climber and its results, to show you what is held about you, or to correct your climber name.</p>
     </section>
   );
 }

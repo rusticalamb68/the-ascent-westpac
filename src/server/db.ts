@@ -48,6 +48,9 @@ const MIGRATIONS: string[] = [
 
 // Idempotent upgrades, run on every cold start so existing databases pick up new columns.
 const UPGRADES: string[] = [
+  `ALTER TABLE players ADD COLUMN IF NOT EXISTS password_hash TEXT`,
+  `CREATE TABLE IF NOT EXISTS login_throttle (
+     name_key TEXT PRIMARY KEY, fails INTEGER NOT NULL, window_start_ms DOUBLE PRECISION NOT NULL, locked_until_ms DOUBLE PRECISION NOT NULL DEFAULT 0)`,
   `ALTER TABLE attempts ADD COLUMN IF NOT EXISTS revealed BOOLEAN NOT NULL DEFAULT FALSE`,
 ];
 

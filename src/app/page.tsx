@@ -70,7 +70,7 @@ async function Home() {
               <section className="c7">
                 <h2 style={{ marginBottom: 16 }}>How the climb works</h2>
                 <ol className="steps">
-                  <li><b>Pick a climber name and a team</b>No email and no password. You need the access code from the programme team. Add your team name if you want your altitude to count on the team board.</li>
+                  <li><b>Pick a climber name and a team</b>No email. You choose a password. You need the access code from the programme team. Add your team name if you want your altitude to count on the team board.</li>
                   <li><b>Solve challenges to gain altitude</b>Each one is a real question about a ski-resort dataset. Your query runs in your own browser, so nothing touches {ORG_NAME} data.</li>
                   <li><b>Open the next camp</b>Base Camp is joins and filters. By the Ridge you are handling Time Travel, streams and governance. The Summit is three pitches that use all of it.</li>
                   <li><b>Climb the leaderboard</b>Ranked individually, by league and by team. A team is scored on its top five climbers, so a small team can beat a big one.</li>

@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
-import { getPlayer, playerFromKey, setSessionCookie, clearSessionCookie, type Player } from '@/server/session';
-import { GameError, join, startChallenge, buyHint, submitSql, submitChoice, answerDaily, claimCache, suggest, newKey, revealAnswer } from '@/server/game';
+import { getPlayer, setSessionCookie, clearSessionCookie, type Player } from '@/server/session';
+import { GameError, join, startChallenge, buyHint, submitSql, submitChoice, answerDaily, claimCache, suggest, revealAnswer } from '@/server/game';
 import { NoDatabaseError } from '@/server/db';
 import { cookies } from 'next/headers';
-import { keyMatches, orgToken, ORG_COOKIE } from '@/server/organiser';
+import { keyMatches, orgToken, ORG_COOKIE, isOrganiser } from '@/server/organiser';
+import { signInWithKey, signInWithPassword, setPassword, organiserReset } from '@/server/signin';
 
 type Body = Record<string, unknown>;
 
@@ -11,19 +12,21 @@ const open: Record<string, (b: Body) => Promise<unknown>> = {
   async join(b) {
     const { key, player } = await join(b);
     await setSessionCookie(key);
-    return { key, name: player.name };
+    return { name: player.name };
   },
   async resume(b) {
-    const key = String(b.key ?? '').trim();
-    const player = await playerFromKey(key);
-    if (!player) throw new GameError('That climber key does not match anyone. Check you pasted all of it.');
-    await setSessionCookie(key);
-    return { name: player.name };
+    const r = b.key ? await signInWithKey(b.key) : await signInWithPassword(b);
+    await setSessionCookie(r.key);
+    return { name: r.name };
   },
   async organiser(b) {
     if (!keyMatches(String(b.key ?? '').trim())) throw new GameError('That organiser key is not right.');
     (await cookies()).set(ORG_COOKIE, orgToken() as string, { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/', maxAge: 60 * 60 * 12 });
     return {};
+  },
+  async orgreset(b) {
+    if (!(await isOrganiser())) throw new GameError('Sign in to the organiser view first.');
+    return organiserReset(String(b.id ?? ''));
   },
   async leave() {
     await clearSessionCookie();
@@ -40,10 +43,10 @@ const authed: Record<string, (p: Player, b: Body) => Promise<unknown>> = {
   cache: (p, b) => claimCache(p, b.which),
   suggest: (p, b) => suggest(p, b.title, b.body),
   reveal: (p, b) => revealAnswer(p, String(b.challengeId)),
-  async rekey(p) {
-    const { key } = await newKey(p);
+  async setpassword(p, b) {
+    const { key } = await setPassword(p, b);
     await setSessionCookie(key);
-    return { key };
+    return {};
   },
 };
 

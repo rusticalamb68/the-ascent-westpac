@@ -21,6 +21,7 @@ export type Player = {
   company_id: number | null;
   company_name: string | null;
   company_slug: string | null;
+  has_password: boolean;
   created_ms: number;
 };
 
@@ -36,7 +37,7 @@ export async function playerFromKey(key: string | undefined): Promise<Player | n
   const token = key.slice(dot + 1);
   const rows = await q<Player & { token_hash: string }>(
     `SELECT p.id, p.name, p.league, p.oxygen, p.altitude, p.streak, p.best_streak, p.rest_days, p.last_active_day,
-            p.hidden, p.company_id, p.created_ms, p.token_hash, c.name AS company_name, c.slug AS company_slug
+            p.hidden, p.company_id, p.created_ms, p.token_hash, (p.password_hash IS NOT NULL) AS has_password, c.name AS company_name, c.slug AS company_slug
        FROM players p LEFT JOIN companies c ON c.id = p.company_id WHERE p.id = $1`,
     [id],
   );

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Shell, withDb } from '@/components/Shell';
 import { ProgressReport } from '@/components/ProgressReport';
+import { ResetPassword } from '@/components/ResetPassword';
 import { isOrganiser } from '@/server/organiser';
 import { progressRows, parseCut } from '@/server/progress';
 import { q } from '@/server/db';
@@ -37,6 +38,7 @@ async function Report({ params, searchParams }: P) {
       <div className="wrap">
         <p className="no-print"><Link href={`/organiser${cut ? `?cut=${encodeURIComponent(cut)}` : ''}`}>All participants</Link></p>
         <h1>{who[0].name}</h1>
+        <ResetPassword id={id} name={who[0].name} />
         <ProgressReport rows={rows} cut={parseCut(cut)} action={`/organiser/${id}`} who={who[0].name} csvHref={`/organiser/export?id=${id}`} />
       </div>
     );

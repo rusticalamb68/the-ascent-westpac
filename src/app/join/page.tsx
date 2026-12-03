@@ -26,11 +26,11 @@ async function Join() {
     return (
       <div className="wrap narrow">
         <h1 style={{ marginBottom: 12 }}>Join the expedition</h1>
-        <p className="muted" style={{ marginBottom: 28 }}>Takes a minute, for {ORG_NAME} staff. We store a climber name, your league, an optional team name and your game progress. Nothing else.</p>
+        <p className="muted" style={{ marginBottom: 28 }}>Takes a minute, for {ORG_NAME} staff. We store a climber name, your league, an optional team name, a password (kept only as a salted hash) and your game progress. Nothing else.</p>
         <JoinForm leagues={LEAGUES.map((l) => ({ ...l }))} companies={companies} needsCode={Boolean(process.env.JOIN_CODE)} />
         <section className="section">
           <h2 style={{ marginBottom: 12 }}>Already climbing?</h2>
-          <p className="muted">Paste the climber key you saved when you joined.</p>
+          <p className="muted">Sign in with your climber name and password.</p>
           <ResumeForm />
         </section>
       </div>

@@ -1,7 +1,8 @@
 import 'server-only';
-import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
+import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { q } from './db';
 import { hashToken, type Player } from './session';
+import { checkPassword, hashPassword, sessionTokenFor } from './password';
 import { nzDay, nzDayStartMs, dayNumber, addDays, nzWeekStartDay } from './time';
 import { CAMPS, CHALLENGES, TRIVIA, fill, getChallenge, type Challenge, type SqlChallenge, type McqChallenge } from '@/content/challenges';
 import { BADGES, type Badge } from '@/content/badges';
@@ -220,7 +221,7 @@ export async function listCompanies(): Promise<{ name: string; slug: string }[]>
   return q(`SELECT name, slug FROM companies ORDER BY name LIMIT 500`);
 }
 
-export async function join(input: { name?: unknown; company?: unknown; league?: unknown; code?: unknown }): Promise<{ key: string; player: { id: string; name: string } }> {
+export async function join(input: { name?: unknown; company?: unknown; league?: unknown; code?: unknown; password?: unknown }): Promise<{ key: string; player: { id: string; name: string } }> {
   const required = process.env.JOIN_CODE;
   if (required) {
     const given = Buffer.from(String(input.code ?? '').trim().toLowerCase());
@@ -233,6 +234,9 @@ export async function join(input: { name?: unknown; company?: unknown; league?: 
   if (!NAME_OK.test(name)) throw new GameError('Choose a climber name of 3 to 24 letters, numbers or spaces.');
   if (!LEAGUES.some((l) => l.id === league)) throw new GameError('Pick the league that fits your experience.');
   if (companyName && (companyName.length < 2 || companyName.length > 40)) throw new GameError('Team names are 2 to 40 characters.');
+
+  const passwordBad = checkPassword(String(input.password ?? ''), name);
+  if (passwordBad) throw new GameError(passwordBad);
 
   let companyId: number | null = null;
   if (companyName) {
@@ -247,22 +251,16 @@ export async function join(input: { name?: unknown; company?: unknown; league?: 
   }
 
   const id = randomUUID();
-  const token = randomBytes(24).toString('base64url');
+  const stored = await hashPassword(String(input.password));
+  const token = sessionTokenFor(stored);
   const made = await q<{ id: string }>(
-    `INSERT INTO players (id, name, name_key, company_id, league, token_hash, oxygen, created_ms)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT (name_key) DO NOTHING RETURNING id`,
-    [id, name, name.toLowerCase(), companyId, league, hashToken(token), OXYGEN_START, Date.now()],
+    `INSERT INTO players (id, name, name_key, company_id, league, token_hash, password_hash, oxygen, created_ms)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) ON CONFLICT (name_key) DO NOTHING RETURNING id`,
+    [id, name, name.toLowerCase(), companyId, league, hashToken(token), stored, OXYGEN_START, Date.now()],
   );
   if (!made.length) throw new GameError('That climber name is taken. Try another.');
   if (companyId) await grantBadges(id, ['roped-up']);
   return { key: `${id}.${token}`, player: { id, name } };
-}
-
-/** Issue a fresh climber key. The old key stops working. */
-export async function newKey(player: Player): Promise<{ key: string }> {
-  const token = randomBytes(24).toString('base64url');
-  await q(`UPDATE players SET token_hash = $1 WHERE id = $2`, [hashToken(token), player.id]);
-  return { key: `${player.id}.${token}` };
 }
 
 // ----------------------------------------------------------------- climbing

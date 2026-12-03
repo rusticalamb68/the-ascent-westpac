@@ -293,3 +293,15 @@ details.schema > summary { font-weight: 750; cursor: pointer; }
 .mark.shown { color: var(--gold-700, #8a6a12); }
 .focus { margin: 10px 0 0 1.2em; padding: 0; } .focus li { margin-bottom: 14px; }
 .stats input[type='date'], form input[type='date'] { font: inherit; padding: 8px 10px; border: 1px solid var(--slate-200); border-radius: var(--r); margin-top: 6px; display: block; }
+
+/* Printing a report: plain page, no site chrome, so "Save as PDF" gives a clean document. */
+.print-only { display: none; }
+@page { margin: 16mm; }
+@media print {
+  header.bar, footer.foot, .no-print { display: none !important; }
+  .print-only { display: block; }
+  body { background: #fff; }
+  .wrap { max-width: none; padding: 0; }
+  table.board tr, .focus li { break-inside: avoid; }
+  h2 { break-after: avoid; }
+}

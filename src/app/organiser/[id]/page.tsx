@@ -35,9 +35,9 @@ async function Report({ params, searchParams }: P) {
     const rows = await progressRows(id);
     return (
       <div className="wrap">
-        <p><Link href={`/organiser${cut ? `?cut=${encodeURIComponent(cut)}` : ''}`}>All participants</Link></p>
+        <p className="no-print"><Link href={`/organiser${cut ? `?cut=${encodeURIComponent(cut)}` : ''}`}>All participants</Link></p>
         <h1>{who[0].name}</h1>
-        <ProgressReport rows={rows} cut={parseCut(cut)} action={`/organiser/${id}`} />
+        <ProgressReport rows={rows} cut={parseCut(cut)} action={`/organiser/${id}`} who={who[0].name} csvHref={`/organiser/export?id=${id}`} />
       </div>
     );
   });

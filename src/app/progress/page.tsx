@@ -33,7 +33,7 @@ async function Progress({ searchParams }: { searchParams: Promise<{ cut?: string
       <div className="wrap">
         <h1>My progress</h1>
         <p className="sub">{player.name}. Only you and the programme leads can see this page.</p>
-        <ProgressReport rows={rows} cut={parseCut(cut)} action="/progress" />
+        <ProgressReport rows={rows} cut={parseCut(cut)} action="/progress" who={player.name} />
       </div>
     );
   });

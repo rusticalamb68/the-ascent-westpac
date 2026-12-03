@@ -40,10 +40,11 @@ async function Organiser({ searchParams }: { searchParams: Promise<{ cut?: strin
       <div className="wrap">
         <h1>Organiser view</h1>
         <p className="sub">Speed to competence for every participant who has played query challenges. Programme leads only.</p>
-        <form method="get" action="/organiser" className="row" style={{ alignItems: 'end', margin: '12px 0' }}>
+        <form method="get" action="/organiser" className="row no-print" style={{ alignItems: 'end', margin: '12px 0' }}>
           <label>Before and after cut-off date<input type="date" name="cut" defaultValue={cut?.day ?? ''} /></label>
           <button className="btn quiet" type="submit">Compare</button>
           {cut && <Link className="btn quiet" href="/organiser">Show everything</Link>}
+          <a className="btn quiet" href={`/organiser/export${cut ? `?cut=${cut.day}` : ''}`}>Download CSV, all participants</a>
         </form>
         <div className="stats">
           <div><b className="num">{calc.length}</b><span>participants with results</span></div>

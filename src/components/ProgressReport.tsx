@@ -1,3 +1,4 @@
+import { PrintButton } from './PrintButton';
 import { mean, split, focusAreas, reason, playedDay, type ProgressRow } from '@/server/progress';
 
 function band(x: number | null): string {
@@ -34,16 +35,19 @@ function Table({ rows }: { rows: ProgressRow[] }) {
   );
 }
 
-export function ProgressReport({ rows, cut, action }: { rows: ProgressRow[]; cut: { day: string; ms: number } | null; action: string }) {
+export function ProgressReport({ rows, cut, action, who, csvHref }: { rows: ProgressRow[]; cut: { day: string; ms: number } | null; action: string; who?: string; csvHref?: string }) {
   const { before, after } = split(rows, cut?.ms ?? null);
   const mb = mean(before), ma = mean(after);
   const focus = focusAreas(after);
   return (
     <>
-      <form method="get" action={action} className="row" style={{ alignItems: 'end', margin: '12px 0' }}>
+      <p className="print-only small muted">Speed to competence report{who ? ` for ${who}` : ''}. Printed {new Date().toLocaleDateString('en-NZ', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Pacific/Auckland' })}.</p>
+      <form method="get" action={action} className="row no-print" style={{ alignItems: 'end', margin: '12px 0' }}>
         <label>Before and after cut-off date<input type="date" name="cut" defaultValue={cut?.day ?? ''} /></label>
         <button className="btn quiet" type="submit">Compare</button>
         {cut && <a className="btn quiet" href={action}>Show everything</a>}
+        {rows.length > 0 && <PrintButton />}
+        {rows.length > 0 && csvHref && <a className="btn quiet" href={`${csvHref}${cut ? `${csvHref.includes('?') ? '&' : '?'}cut=${cut.day}` : ''}`}>Download CSV</a>}
       </form>
       {rows.length === 0 ? (
         <p className="muted">No query challenges attempted yet. Results appear here as they are played.</p>

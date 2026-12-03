@@ -358,3 +358,7 @@ details.schema > summary { font-weight: 750; cursor: pointer; }
 @media print { .brief-langs { display: none; } }
 .summary { background: var(--white); border: 1px solid var(--slate-200); border-left: 4px solid var(--gold-500); border-radius: var(--r); padding: 4px 20px 8px; margin: 18px 0 22px; break-inside: avoid; }
 .summary p { margin: 0 0 10px; max-width: 80ch; }
+.privacy { margin: 8px 0 56px; padding-top: 28px; border-top: 1px solid var(--slate-200); max-width: 78ch; scroll-margin-top: 80px; }
+.privacy h3 { margin: 22px 0 6px; font-size: 1.1rem; }
+.privacy ul { margin: 6px 0 10px; padding-left: 22px; }
+.privacy li { margin-bottom: 6px; }

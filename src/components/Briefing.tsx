@@ -20,7 +20,53 @@ const EDGES = (() => {
   return out;
 })();
 
-export function Briefing({ signedIn }: { signedIn: boolean }) {
+function Privacy({ org }: { org?: string }) {
+  const who = org ? `${org} staff` : 'participants';
+  return (
+    <section id="privacy" className="privacy" lang="en">
+      <h2>Privacy statement</h2>
+      <p className="small muted">Last updated 3 December 2026. This statement is in English only for now.</p>
+
+      <h3>Who runs The Ascent</h3>
+      <p>The Ascent is a learning game run by SnowCap APAC for {who}. It uses a made-up ski-resort dataset. No real bank or customer data is involved at any point, and your queries run inside your own browser.</p>
+
+      <h3>What the game stores about you</h3>
+      <ul>
+        <li>Your climber name, league and team or company name. Your climber name does not have to be your real name.</li>
+        <li>Your progress: each challenge you attempt, when you started it, how long it took, how many tries and hints you used, whether you viewed the answer, and the SQL for each challenge you solve.</li>
+        <li>Your points, streaks, badges and daily question answers, and any suggestion you send through the game.</li>
+      </ul>
+      <p>The game does not ask for or store your email address, a password, your phone number or your location. It has no advertising and no analytics tracking. Please do not type real customer or personal information into your queries or suggestions.</p>
+
+      <h3>Cookies and browser storage</h3>
+      <ul>
+        <li>One sign-in cookie keeps you signed in on this device. It lasts 12 months or until you clear it. Your climber key is stored only as a hash.</li>
+        <li>Your language choice is kept in your browser so the page opens the way you left it.</li>
+        <li>Programme leads get a separate sign-in cookie that lasts 12 hours.</li>
+      </ul>
+
+      <h3>Who can see what</h3>
+      <ul>
+        <li><b>Other climbers</b> who have joined can see your climber name, team, league and points on the leaderboard. The site is not listed in search engines.</li>
+        <li><b>You</b> can see your own speed to competence report, and you can print it to PDF.</li>
+        <li><b>Programme leads</b> can see the individual speed to competence report for every participant (scores, dates played, tries, times and focus areas), and a cohort summary. The cohort summary contains no names. Nobody else sees individual reports.</li>
+        <li><b>SnowCap APAC</b> staff who run the game can reach the database.</li>
+      </ul>
+      <p>Your data is not sold and is not shared for marketing.</p>
+
+      <h3>What the reports measure</h3>
+      <p>Speed to competence scores measure practice in the game, not performance in your role. Each challenge is scored against an expected time and the number of tries and hints, and the expected times are starting estimates. Times include any breaks. If you want to know how results will be used, ask your programme team.</p>
+
+      <h3>Where the data is kept</h3>
+      <p>The game is hosted on Vercel and its data is held in a Neon database. Both accounts belong to SnowCap APAC. The data is not held in {org ? `${org}'s` : 'your organisation’s'} own systems. These providers may keep data in data centres outside New Zealand.</p>
+
+      <h3>How long it is kept, and your choices</h3>
+      <p>Data is kept for the length of the programme. The game does not delete data automatically. You can ask the programme team or SnowCap APAC to remove your climber and its results, to show you what is held about you, or to correct your climber name.</p>
+    </section>
+  );
+}
+
+export function Briefing({ signedIn, org }: { signedIn: boolean; org?: string }) {
   const [code, setCode] = useState('en');
   const [area, setArea] = useState<AreaId | null>(null);
   const [open, setOpen] = useState<string | null>(null);
@@ -154,9 +200,11 @@ export function Briefing({ signedIn }: { signedIn: boolean }) {
           <div className="row">
             {signedIn ? <Link className="btn gold" href="/camp/base">{U.start}</Link> : <Link className="btn gold" href="/join">{U.join}</Link>}
             <Link className="btn quiet" href="/rules">{U.field}</Link>
+            <a className="btn quiet" href="#privacy">Privacy statement</a>
           </div>
         </div>
         <p className="small muted" style={{ margin: '24px 0 40px' }}>{U.note}</p>
+        <Privacy org={org} />
       </div>
     </div>
   );

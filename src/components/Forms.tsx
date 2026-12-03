@@ -24,7 +24,8 @@ function KeyScreen({ keyText }: { keyText: string }) {
         <button className="btn quiet" onClick={async () => { try { await navigator.clipboard.writeText(keyText); setCopied(true); } catch { setCopied(false); } }}>
           {copied ? 'Copied' : 'Copy key'}
         </button>
-        <Link className="btn gold" href="/camp/base" onClick={() => { try { window.sessionStorage.removeItem(NEW_KEY); } catch { /* ignore */ } }}>Go to Base Camp</Link>
+        <Link className="btn gold" href="/briefing" onClick={() => { try { window.sessionStorage.removeItem(NEW_KEY); } catch { /* ignore */ } }}>Read the briefing</Link>
+        <Link className="btn quiet" href="/camp/base" onClick={() => { try { window.sessionStorage.removeItem(NEW_KEY); } catch { /* ignore */ } }}>Skip to Base Camp</Link>
       </div>
     </div>
   );

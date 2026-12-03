@@ -13,6 +13,7 @@ export function HeaderBar({ children }: { children?: React.ReactNode }) {
         </Link>
         <nav className="nav" aria-label="Main">
           <Link href="/">Mountain</Link>
+          <Link href="/briefing">Briefing</Link>
           <Link href="/leaderboard">Leaderboard</Link>
           <Link href="/daily">Daily question</Link>
           <Link href="/rules">Rules and field guide</Link>

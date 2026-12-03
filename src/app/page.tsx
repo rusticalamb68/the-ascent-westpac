@@ -58,6 +58,7 @@ async function Home() {
                 <p className="lede">Six camps, {CHALLENGES.length} challenges, one summit. Write real SQL in your browser and climb for yourself and your team at {ORG_NAME}.</p>
                 <div className="row">
                   <Link className="btn gold" href="/join">Join the expedition</Link>
+                  <Link className="btn on-dark" href="/briefing">Read the briefing</Link>
                 </div>
               </div>
               <Mountain camps={camps} linkCamps={false} visitor />
